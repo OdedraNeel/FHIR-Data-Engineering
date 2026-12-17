@@ -1,0 +1,31 @@
+resources:
+  jobs:
+    FHIR_MEDALLION_PIPELINE:
+      name: FHIR_MEDALLION_PIPELINE
+      tasks:
+        - task_key: execute_01_fhir_ingestion
+          notebook_task:
+            notebook_path: /Workspace/Users/odedraneel1@gmail.com/01_fhir_ingestion
+            source: WORKSPACE
+        - task_key: execute_02_bronze_to_silver
+          depends_on:
+            - task_key: execute_01_fhir_ingestion
+          notebook_task:
+            notebook_path: /Workspace/Users/odedraneel1@gmail.com/02_bronze_to_silver_complete
+            source: WORKSPACE
+        - task_key: execute_03_silver_to_gold
+          depends_on:
+            - task_key: execute_02_bronze_to_silver
+          notebook_task:
+            notebook_path: /Workspace/Users/odedraneel1@gmail.com/03_silver_to_gold_materialized_views
+            source: WORKSPACE
+        - task_key: 04_data_validation
+          depends_on:
+            - task_key: execute_03_silver_to_gold
+          notebook_task:
+            notebook_path: /Workspace/Users/odedraneel1@gmail.com/04_data_validation
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
+      parent_path: /Workspace/Users/odedraneel1@gmail.com
